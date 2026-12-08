@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+.env
+coverage/
+*.log
+
+# Never commit TLS private keys or generated certificates
+nginx/certs/*
+!nginx/certs/.gitkeep

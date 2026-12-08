@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>NGINX Playground</title>
+
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            max-width: 760px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+
+        .status {
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .route {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 32px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            color: #93c5fd;
+        }
+
+        small {
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>✈ Flight Operations</h1>
+    <p>NGINX Learning Playground</p>
+
+    <div class="card">
+        <div class="route">
+            <strong>WAW</strong>
+
+            <!-- Vector graphics: no external images needed -->
+            <svg width="160" height="60"
+                 viewBox="0 0 160 60">
+
+                <path d="M5 45 Q80 -25 155 45"
+                      stroke="#60a5fa"
+                      stroke-width="2"
+                      stroke-dasharray="6 5"
+                      fill="none"/>
+
+                <text x="65" y="25"
+                      font-size="26"
+                      fill="#e2e8f0">✈</text>
+            </svg>
+
+            <strong>FRA</strong>
+        </div>
+
+        <p>Warsaw → Frankfurt</p>
+        <small>Demo flight LO381</small>
+    </div>
+
+    <div class="card">
+        <h2>Backend information</h2>
+
+        <p id="status" class="status">
+            Static application
+        </p>
+
+        <pre id="result">No backend connected yet.</pre>
+
+        <button id="requestButton">
+            Send backend request
+        </button>
+    </div>
+
+    <small>Phase 1 — Static web application</small>
+
+    <script>
+        // Find HTML elements in the browser's DOM.
+        const button = document.querySelector("#requestButton");
+        const result = document.querySelector("#result");
+
+        // Register a function to handle button clicks.
+        button.addEventListener("click", () => {
+
+            // For now, this is only a simulated response.
+            const response = {
+                server: "Not connected",
+                mode: "Static application",
+                timestamp: new Date().toISOString()
+            };
+
+            // Convert a JavaScript object into readable JSON.
+            result.textContent =
+                JSON.stringify(response, null, 2);
+        });
+    </script>
+
+</body>
+</html>
