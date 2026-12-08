@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>NGINX Gateway</title>
+
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            max-width: 760px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+
+        .status {
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .architecture {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            gap: 12px;
+        }
+
+        .component {
+            background: #0f172a;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            flex: 1;
+        }
+
+        .nginx {
+            border-color: #4ade80;
+            color: #4ade80;
+        }
+
+        button {
+            background: #16a34a;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        pre {
+            color: #93c5fd;
+            white-space: pre-wrap;
+        }
+
+        small {
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1 style="color: #4ade80">NGINX Gateway</h1>
+
+    <p>Flight Operations — Infrastructure Playground</p>
+
+    <div class="card">
+
+        <svg width="64" height="64"
+             viewBox="0 0 100 100">
+
+            <polygon
+                points="50,3 91,26 91,74 50,97 9,74 9,26"
+                fill="#16a34a"/>
+
+            <text x="50" y="69"
+                  font-size="54"
+                  font-weight="bold"
+                  text-anchor="middle"
+                  fill="white">N</text>
+        </svg>
+
+        <h2>Web server operational</h2>
+
+        <p class="status">
+            Static content served directly by NGINX
+        </p>
+
+        <small>No Node.js backend involved.</small>
+    </div>
+
+    <div class="card">
+        <h2>Current architecture</h2>
+
+        <div class="architecture">
+
+            <div class="component">
+                Browser
+                <br>
+                <small>HTTP client</small>
+            </div>
+
+            <span>→</span>
+
+            <div class="component nginx">
+                NGINX
+                <br>
+                <small>Port 8080</small>
+            </div>
+
+            <span>→</span>
+
+            <div class="component">
+                HTML
+                <br>
+                <small>Static file</small>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card">
+
+        <h2>NGINX health check</h2>
+
+        <p id="status">Ready</p>
+
+        <pre id="result">No request sent yet.</pre>
+
+        <button id="healthButton">
+            Check NGINX health
+        </button>
+
+    </div>
+
+    <small>Phase 4 — NGINX static web server</small>
+
+    <script>
+        const button =
+            document.querySelector("#healthButton");
+
+        const result =
+            document.querySelector("#result");
+
+        const status =
+            document.querySelector("#status");
+
+        button.addEventListener("click", async () => {
+
+            const startedAt = performance.now();
+
+            try {
+
+                // This endpoint is handled by NGINX itself.
+                // No request is forwarded to Node.js.
+                const response = await fetch(
+                    "/nginx-health",
+                    { cache: "no-store" }
+                );
+
+                if (!response.ok) {
+                    throw new Error(
+                        `HTTP ${response.status}`
+                    );
+                }
+
+                const data = await response.json();
+
+                const duration =
+                    performance.now() - startedAt;
+
+                status.textContent =
+                    `HTTP ${response.status} OK`;
+
+                status.style.color = "#4ade80";
+
+                result.textContent = JSON.stringify({
+                    ...data,
+                    latencyMs: duration.toFixed(2)
+                }, null, 2);
+
+            } catch (error) {
+
+                status.textContent = "Request failed";
+                status.style.color = "#f87171";
+
+                result.textContent = error.message;
+            }
+        });
+    </script>
+
+</body>
+</html>
