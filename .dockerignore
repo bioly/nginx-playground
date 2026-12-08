@@ -1,0 +1,27 @@
+# Version control
+.git
+.gitignore
+
+# Local dependencies
+node_modules
+
+# Development artifacts
+coverage
+*.log
+.DS_Store
+.vscode
+
+# Local configuration and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Infrastructure files not required by Node.js
+nginx/
+scripts/
+tests/
+compose.yaml
+
+# Documentation
+README.md

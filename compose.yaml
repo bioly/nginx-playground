@@ -1,0 +1,75 @@
+name: nginx-playground
+
+# Shared backend configuration.
+# The x- prefix defines a reusable Compose extension.
+x-backend: &backend-defaults
+
+  image: nginx-playground:0.3.0
+
+  build:
+    context: .
+    dockerfile: Dockerfile
+
+  # Use a small init process to help manage signals
+  # and reap orphaned child processes.
+  init: true
+
+  networks:
+    - playground
+
+  # Docker periodically checks application health.
+  healthcheck:
+    test:
+      - CMD
+      - node
+      - -e
+      - "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+
+    interval: 10s
+    timeout: 3s
+    retries: 3
+    start_period: 5s
+
+  # Prevent unlimited growth of container log files.
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+
+  backend1:
+    <<: *backend-defaults
+
+    environment:
+      SERVER_ID: backend-1
+      PORT: "3000"
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  backend2:
+    <<: *backend-defaults
+
+    environment:
+      SERVER_ID: backend-2
+      PORT: "3000"
+
+    ports:
+      - "127.0.0.1:3001:3000"
+
+  backend3:
+    <<: *backend-defaults
+
+    environment:
+      SERVER_ID: backend-3
+      PORT: "3000"
+
+    ports:
+      - "127.0.0.1:3002:3000"
+
+networks:
+
+  playground:
+    driver: bridge
