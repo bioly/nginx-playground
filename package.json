@@ -13,8 +13,9 @@
         "test:lb": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/load-balancer.test.js",
         "test:tls": "node --test tests/tls.test.js",
         "test:redirect": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/redirect.test.js",
-        "test:all": "npm test && npm run test:docker && npm run test:nginx && npm run test:lb && npm run test:tls && npm run test:redirect",
-        "test:monitoring": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/monitoring.test.js"
+        "test:all": "npm test && npm run test:docker && npm run test:nginx && npm run test:lb && npm run test:tls && npm run test:redirect && npm run test:monitoring && npm run test:prometheus",
+        "test:monitoring": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/monitoring.test.js",
+        "test:prometheus": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/prometheus.test.js"
     },
     "engines": {
         "node": ">=22"

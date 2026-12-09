@@ -1,0 +1,36 @@
+global:
+
+  # Collect metrics every five seconds.
+  scrape_interval: 5s
+
+  # Maximum time allowed for a scrape.
+  scrape_timeout: 3s
+
+  # Frequency of alerting and recording rule evaluation.
+  evaluation_interval: 5s
+
+
+scrape_configs:
+
+  # ==========================================
+  # Prometheus monitors itself.
+  # ==========================================
+
+  - job_name: prometheus
+
+    static_configs:
+      - targets:
+          - localhost:9090
+
+
+  # ==========================================
+  # Collect NGINX metrics through the Exporter.
+  # ==========================================
+
+  - job_name: nginx
+
+    metrics_path: /metrics
+
+    static_configs:
+      - targets:
+          - nginx-exporter:9113
