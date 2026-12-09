@@ -1,9 +1,9 @@
 name: nginx-playground
 
-# Shared Node.js backend configuration.
+# Shared configuration for all Node.js containers.
 x-backend: &backend-defaults
 
-  image: nginx-playground:0.4.0
+  image: nginx-playground:0.5.0
 
   build:
     context: .
@@ -13,6 +13,11 @@ x-backend: &backend-defaults
 
   networks:
     - playground
+
+  # Internal port only.
+  # No port mapping to the Mac.
+  expose:
+    - "3000"
 
   healthcheck:
     test:
@@ -42,9 +47,6 @@ services:
       SERVER_ID: backend-1
       PORT: "3000"
 
-    ports:
-      - "127.0.0.1:3000:3000"
-
 
   backend2:
     <<: *backend-defaults
@@ -52,9 +54,6 @@ services:
     environment:
       SERVER_ID: backend-2
       PORT: "3000"
-
-    ports:
-      - "127.0.0.1:3001:3000"
 
 
   backend3:
@@ -64,29 +63,26 @@ services:
       SERVER_ID: backend-3
       PORT: "3000"
 
-    ports:
-      - "127.0.0.1:3002:3000"
 
-
-  # Our new NGINX web server.
   nginx:
 
     image: nginx:stable-alpine
 
+    # NGINX is our only published service.
     ports:
       - "127.0.0.1:8080:80"
 
-    # Mount local files into the container.
     volumes:
-
-      # Replace the default main configuration.
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-
-      # Replace the default static HTML directory.
       - ./nginx/html:/usr/share/nginx/html:ro
 
     networks:
       - playground
+
+    # Wait until Backend 1 is healthy.
+    depends_on:
+      backend1:
+        condition: service_healthy
 
     healthcheck:
       test:
