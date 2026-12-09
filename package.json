@@ -1,6 +1,6 @@
 {
     "name": "nginx-playground",
-    "version": "0.5.0",
+    "version": "0.7.0",
     "description": "Hands-on NGINX learning project",
     "private": true,
     "type": "module",
@@ -10,7 +10,9 @@
         "test": "node --test tests/server.test.js",
         "test:docker": "node --test tests/docker.test.js",
         "test:nginx": "node --test tests/nginx.test.js",
-        "test:all": "npm test && npm run test:docker && npm run test:nginx"
+        "test:lb": "node --test tests/load-balancer.test.js",
+        "test:tls": "node --test tests/tls.test.js",
+        "test:all": "npm test && npm run test:docker && npm run test:nginx && npm run test:lb && npm run test:tls"
     },
     "engines": {
         "node": ">=22"

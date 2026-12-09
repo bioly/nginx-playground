@@ -4,6 +4,10 @@ node_modules/
 coverage/
 *.log
 
-# Never commit TLS private keys or generated certificates
+# Never commit generated TLS certificates or keys.
 nginx/certs/*
 !nginx/certs/.gitkeep
+
+# Additional protection for private key files.
+*.key
+*.pem
