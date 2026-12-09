@@ -1,6 +1,6 @@
 {
     "name": "nginx-playground",
-    "version": "0.7.0",
+    "version": "0.8.0",
     "description": "Hands-on NGINX learning project",
     "private": true,
     "type": "module",
@@ -8,11 +8,12 @@
         "start": "node src/server.js",
         "dev": "node --watch src/server.js",
         "test": "node --test tests/server.test.js",
-        "test:docker": "node --test tests/docker.test.js",
-        "test:nginx": "node --test tests/nginx.test.js",
-        "test:lb": "node --test tests/load-balancer.test.js",
+        "test:docker": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/docker.test.js",
+        "test:nginx": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/nginx.test.js",
+        "test:lb": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/load-balancer.test.js",
         "test:tls": "node --test tests/tls.test.js",
-        "test:all": "npm test && npm run test:docker && npm run test:nginx && npm run test:lb && npm run test:tls"
+        "test:redirect": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/redirect.test.js",
+        "test:all": "npm test && npm run test:docker && npm run test:nginx && npm run test:lb && npm run test:tls && npm run test:redirect"
     },
     "engines": {
         "node": ">=22"

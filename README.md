@@ -123,5 +123,5 @@ docker compose down
 - [x] Phase 5: Reverse proxy
 - [x] Phase 6: Load balancing
 - [x] Phase 7: HTTPS and TLS termination
-- [ ] Phase 8: HTTPS redirection
+- [x] Phase 8: HTTPS redirection
 - [ ] Phase 9: Observability

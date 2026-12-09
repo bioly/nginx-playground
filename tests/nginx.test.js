@@ -2,7 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 
-const baseUrl = "http://127.0.0.1:8080";
+const baseUrl = "https://localhost:8443";
+
+const expectedBackends = [
+    "backend-1",
+    "backend-2",
+    "backend-3"
+];
 
 
 function request(path, options = {}) {
@@ -22,9 +28,12 @@ test("NGINX proxies the frontend", async () => {
     assert.equal(response.status, 200);
     assert.match(html, /Flight Operations/);
 
-    assert.equal(
-        response.headers.get("x-backend-id"),
-        "backend-1"
+    // Any registered backend is a valid destination.
+    const backendId = response.headers.get("x-backend-id");
+
+    assert.ok(
+        expectedBackends.includes(backendId),
+        `Unexpected backend: ${backendId}`
     );
 });
 
@@ -35,7 +44,13 @@ test("NGINX proxies the REST API", async () => {
     const data = await response.json();
 
     assert.equal(response.status, 200);
-    assert.equal(data.server, "backend-1");
+    // Any registered backend is a valid destination.
+    const backendId = response.headers.get("x-backend-id");
+
+    assert.ok(
+        expectedBackends.includes(backendId),
+        `Unexpected backend: ${backendId}`
+    );
 });
 
 
@@ -54,12 +69,18 @@ test("NGINX adds a gateway header", async () => {
 
 test("NGINX preserves the original Host", async () => {
 
-    const response = await request("/api/info");
+    const response = await fetch(`${baseUrl}/api/info`);
+
+    assert.equal(response.status, 200);
+
     const data = await response.json();
+
+    // Derive the expected Host from the configured URL.
+    // Avoid hardcoding hostname and port.
 
     assert.equal(
         data.headers.host,
-        "127.0.0.1:8080"
+        new URL(baseUrl).host
     );
 });
 
@@ -70,36 +91,65 @@ test("NGINX forwards the original protocol", async () => {
     const data = await response.json();
 
     assert.equal(data.protocol, "http");
-    assert.equal(data.forwardedProto, "http");
+    assert.equal(data.forwardedProto, "https");
 });
 
 
 test("NGINX overwrites untrusted forwarded headers", async () => {
 
-    const response = await request("/api/info", {
+    const fakeIp = "203.0.113.99";
 
-        headers: {
-            "X-Forwarded-For": "203.0.113.99",
-            "X-Forwarded-Proto": "https"
+    // Deliberately send false connection metadata.
+
+    const response = await fetch(
+        `${baseUrl}/api/info`,
+        {
+            headers: {
+                "X-Forwarded-For": fakeIp,
+                "X-Real-IP": fakeIp,
+                "X-Forwarded-Proto": "http"
+            }
         }
-    });
+    );
+
+    assert.equal(response.status, 200);
 
     const data = await response.json();
 
+    // NGINX must discard the forged IP addresses.
+
     assert.notEqual(
         data.headers.forwardedFor,
-        "203.0.113.99"
+        fakeIp
     );
+
+    assert.notEqual(
+        data.headers.realIp,
+        fakeIp
+    );
+
+    // Both headers should contain the client
+    // address observed by NGINX.
+
+    assert.ok(data.headers.realIp);
 
     assert.equal(
         data.headers.forwardedFor,
         data.headers.realIp
     );
 
+    // The original client connection uses HTTPS.
+    // NGINX must overwrite the forged HTTP value.
+
     assert.equal(
         data.headers.forwardedProto,
-        "http"
+        "https"
     );
+
+    // The internal backend connection still uses HTTP
+    // because NGINX terminates TLS.
+
+    assert.equal(data.protocol, "http");
 });
 
 
@@ -138,7 +188,13 @@ test("Backend health is proxied", async () => {
 
     assert.equal(response.status, 200);
     assert.equal(data.status, "UP");
-    assert.equal(data.server, "backend-1");
+    // Any registered backend is a valid destination.
+    const backendId = response.headers.get("x-backend-id");
+
+    assert.ok(
+        expectedBackends.includes(backendId),
+        `Unexpected backend: ${backendId}`
+    );
 });
 
 

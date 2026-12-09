@@ -3,7 +3,7 @@ name: nginx-playground
 
 x-backend: &backend-defaults
 
-  image: nginx-playground:0.7.0
+  image: nginx-playground:0.8.0
 
   build:
     context: .
@@ -68,10 +68,10 @@ services:
 
     ports:
 
-      # HTTP
+      # HTTP redirect listener.
       - "127.0.0.1:8080:80"
 
-      # HTTPS
+      # Secure application listener.
       - "127.0.0.1:8443:443"
 
     volumes:
@@ -79,9 +79,6 @@ services:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
 
       - ./nginx/html:/usr/share/nginx/html:ro
-
-      # TLS certificates and private key.
-      # NGINX can read but cannot modify them.
 
       - ./nginx/certs:/etc/nginx/certs:ro
 
@@ -98,6 +95,9 @@ services:
 
       backend3:
         condition: service_healthy
+
+    # Check NGINX directly using the HTTP
+    # endpoint excluded from redirection.
 
     healthcheck:
       test:
