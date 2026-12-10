@@ -1,0 +1,25 @@
+apiVersion: 1
+
+datasources:
+
+  - name: Prometheus
+
+    # Stable identifier used by our dashboards.
+    uid: prometheus
+
+    type: prometheus
+
+    # Grafana server executes queries.
+    access: proxy
+
+    # Docker service name, not localhost.
+    url: http://prometheus:9090
+
+    isDefault: true
+
+    editable: false
+
+    jsonData:
+
+      # Match our Prometheus scrape interval.
+      timeInterval: 5s

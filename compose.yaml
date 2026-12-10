@@ -116,21 +116,15 @@ services:
 
 
   # ==========================================
-  # NEW: NGINX Prometheus Exporter
+  # NGINX Prometheus Exporter
   # ==========================================
 
   nginx-exporter:
 
     image: nginx/nginx-prometheus-exporter:1.4.0
 
-    # Retrieve statistics from the monitoring
-    # endpoint introduced in Lesson 9.1.
-
     command:
       - --nginx.scrape-uri=http://nginx:8081/stub_status
-
-    # Internal Docker network only.
-    # No host port mapping.
 
     expose:
       - "9113"
@@ -152,7 +146,7 @@ services:
 
 
   # ==========================================
-  # NEW: Prometheus
+  # Prometheus
   # ==========================================
 
   prometheus:
@@ -160,29 +154,16 @@ services:
     image: prom/prometheus:v3.5.0
 
     command:
-
-      # Location of our configuration.
       - --config.file=/etc/prometheus/prometheus.yml
-
-      # Location of the time-series database.
       - --storage.tsdb.path=/prometheus
-
-      # Retain seven days of metrics.
       - --storage.tsdb.retention.time=7d
-
-      # Limit retained database blocks.
       - --storage.tsdb.retention.size=1GB
 
-    # Expose the UI only on our Mac.
     ports:
       - "127.0.0.1:9090:9090"
 
     volumes:
-
-      # Read-only configuration.
       - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-
-      # Persistent metrics database.
       - prometheus-data:/prometheus
 
     networks:
@@ -190,6 +171,65 @@ services:
 
     depends_on:
       - nginx-exporter
+
+    restart: unless-stopped
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+
+  # ==========================================
+  # NEW: Grafana
+  # ==========================================
+
+  grafana:
+
+    image: grafana/grafana:12.0.0
+
+    # Avoid conflict with backend port tests.
+    ports:
+      - "127.0.0.1:3100:3000"
+
+    environment:
+
+      # Local learning environment only.
+      GF_SECURITY_ADMIN_USER: admin
+
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-local-learning-only}
+
+      # Allow dashboard viewing without login.
+      # Anonymous users have read-only permissions.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+
+      GF_USERS_ALLOW_SIGN_UP: "false"
+
+      # Disable optional analytics.
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+
+    volumes:
+
+      # Persist Grafana's internal database.
+      - grafana-data:/var/lib/grafana
+
+      # Automatically configure data sources
+      # and dashboard providers.
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+
+      # Version-controlled dashboard definitions.
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+    networks:
+      - playground
+
+    depends_on:
+      - prometheus
 
     restart: unless-stopped
 
@@ -217,3 +257,5 @@ networks:
 volumes:
 
   prometheus-data:
+
+  grafana-data:
