@@ -1,24 +1,26 @@
 {
-    "name": "nginx-playground",
-    "version": "0.8.0",
-    "description": "Hands-on NGINX learning project",
-    "private": true,
-    "type": "module",
-    "scripts": {
-        "start": "node src/server.js",
-        "dev": "node --watch src/server.js",
-        "test": "node --test tests/server.test.js",
-        "test:docker": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/docker.test.js",
-        "test:nginx": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/nginx.test.js",
-        "test:lb": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/load-balancer.test.js",
-        "test:tls": "node --test tests/tls.test.js",
-        "test:redirect": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/redirect.test.js",
-        "test:all": "npm test && npm run test:docker && npm run test:nginx && npm run test:lb && npm run test:tls && npm run test:redirect && npm run test:monitoring && npm run test:prometheus && npm run test:grafana",
-        "test:monitoring": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/monitoring.test.js",
-        "test:prometheus": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/prometheus.test.js",
-        "test:grafana": "node --test tests/grafana.test.js"
-    },
-    "engines": {
-        "node": ">=22"
-    }
+  "name": "nginx-playground",
+  "version": "0.8.0",
+  "description": "Hands-on NGINX learning project",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/server.test.js",
+    "test:docker": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/docker.test.js",
+    "test:nginx": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/nginx.test.js",
+    "test:lb": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/load-balancer.test.js",
+    "test:tls": "node --test tests/tls.test.js",
+    "test:redirect": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/redirect.test.js",
+    "test:all": "npm test && npm run test:docker && npm run test:nginx && npm run test:lb && npm run test:tls && npm run test:redirect && npm run test:monitoring && npm run test:prometheus && npm run test:grafana && npm run test:performance",
+    "test:monitoring": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/monitoring.test.js",
+    "test:prometheus": "NODE_EXTRA_CA_CERTS=nginx/certs/localhost.crt node --test tests/prometheus.test.js",
+    "test:grafana": "node --test tests/grafana.test.js",
+    "load": "node scripts/load-test.js",
+    "test:performance": "node --test tests/performance.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
 }
